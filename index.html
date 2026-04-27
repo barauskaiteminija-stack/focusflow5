@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taskbit — One task. Every day.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── FALLBACK if Geist hasn't loaded ── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* DARK — default */
+  --bg:        #080809;
+  --bg1:       #0D0D0F;
+  --bg2:       #111114;
+  --surface:   #18181C;
+  --surface2:  #1F1F24;
+  --surface3:  #27272D;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.10);
+  --border3:   rgba(255,255,255,0.15);
+  --ink:       #EDEDEF;
+  --ink2:      #8B8B95;
+  --ink3:      #4A4A55;
+  --accent:    #6C63FF;
+  --accent-l:  #8A83FF;
+  --accent-d:  #4F48CC;
+  --accent-bg: rgba(108,99,255,0.10);
+  --accent-bg2:rgba(108,99,255,0.18);
+  --accent-glow:rgba(108,99,255,0.25);
+  --green:     #22C55E;
+  --green-bg:  rgba(34,197,94,0.10);
+  --green-bd:  rgba(34,197,94,0.20);
+  --red:       #F87171;
+  --red-bg:    rgba(248,113,113,0.10);
+  --red-bd:    rgba(248,113,113,0.20);
+  --orange:    #FB923C;
+  --orange-bg: rgba(251,146,60,0.10);
+  --radius:    10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --tx:        0.18s cubic-bezier(0.4,0,0.2,1);
+  --shadow:    0 0 0 1px rgba(255,255,255,0.04), 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-sm: 0 0 0 1px rgba(255,255,255,0.04), 0 2px 8px rgba(0,0,0,0.3);
+  --font: 'Geist','Plus Jakarta Sans',system-ui,sans-serif;
+  --mono: 'Geist Mono','Fira Code',monospace;
+}
+
+[data-theme="light"] {
+  --bg:        #FAFAFA;
+  --bg1:       #F5F5F7;
+  --bg2:       #F0F0F3;
+  --surface:   #FFFFFF;
+  --surface2:  #F7F7FA;
+  --surface3:  #EFEFF3;
+  --border:    rgba(0,0,0,0.06);
+  --border2:   rgba(0,0,0,0.09);
+  --border3:   rgba(0,0,0,0.13);
+  --ink:       #0A0A0C;
+  --ink2:      #6B6B78;
+  --ink3:      #ABABB8;
+  --accent:    #5B52F0;
+  --accent-l:  #7970F5;
+  --accent-d:  #4238CC;
+  --accent-bg: rgba(91,82,240,0.07);
+  --accent-bg2:rgba(91,82,240,0.13);
+  --accent-glow:rgba(91,82,240,0.15);
+  --green:     #16A34A;
+  --green-bg:  rgba(22,163,74,0.07);
+  --green-bd:  rgba(22,163,74,0.18);
+  --red:       #DC2626;
+  --red-bg:    rgba(220,38,38,0.07);
+  --red-bd:    rgba(220,38,38,0.18);
+  --orange:    #EA580C;
+  --orange-bg: rgba(234,88,12,0.07);
+  --shadow:    0 0 0 1px rgba(0,0,0,0.06), 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-sm: 0 0 0 1px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.05);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+html { font-size:16px; height:100%; -webkit-font-smoothing:antialiased; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background var(--tx), color var(--tx);
+}
+
+/* ── NOISE OVERLAY for depth ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:0.5;
+}
+[data-theme="light"] body::before { opacity:0.25; }
+
+/* ─────────────────────────────────────
+   TOPBAR
+───────────────────────────────────── */
+.topbar {
+  position: relative; z-index:100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 52px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,8,9,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  flex-shrink: 0;
+}
+[data-theme="light"] .topbar {
+  background: rgba(250,250,250,0.88);
+}
+
+.logo {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  letter-spacing: -0.3px;
+}
+.logo-mark {
+  width: 26px; height: 26px;
+  background: var(--accent);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.topbar-center {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  display: none;
+}
+.topbar-center.show { display: flex; }
+
+.tab-bar {
+  display: flex; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 99px; padding: 3px; gap: 2px;
+}
+.tab {
+  padding: 5px 16px; border-radius: 99px;
+  font-size: 13px; font-weight: 500; color: var(--ink2);
+  cursor: pointer; border: none; background: none;
+  font-family: var(--font); transition: all var(--tx);
+  letter-spacing: -0.1px;
+}
+.tab.active {
+  background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.tab:hover:not(.active) { color: var(--ink); }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 8px;
+  border: 1px solid var(--border2); background: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--ink2); font-size: 15px; transition: all var(--tx);
+}
+.icon-btn:hover { background: var(--surface2); color: var(--ink); border-color: var(--border3); }
+
+.chip-btn {
+  font-size: 12px; font-weight: 500; color: var(--ink3);
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 6px 12px;
+  cursor: pointer; font-family: var(--font); transition: all var(--tx);
+  display: none; letter-spacing: -0.1px;
+}
+.chip-btn:hover { color: var(--ink); border-color: var(--border3); }
+.chip-btn.show { display: block; }
+
+/* ─────────────────────────────────────
+   SHELL
+───────────────────────────────────── */
+.shell {
+  display: flex; flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 52px);
+  position: relative; z-index: 1;
+}
+
+/* ─────────────────────────────────────
+   SIDEBAR
+───────────────────────────────────── */
+.sidebar {
+  width: 240px; flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg1);
+  display: flex; flex-direction: column;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.sb-group { margin-bottom: 4px; }
+.sb-lbl {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--ink3);
+  padding: 0 10px; margin-bottom: 2px; margin-top: 16px;
+}
+.sb-lbl:first-child { margin-top: 0; }
+
+.sb-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: var(--ink2);
+  cursor: pointer; border: 1px solid transparent; background: none;
+  font-family: var(--font); transition: all var(--tx); width: 100%;
+  text-align: left; letter-spacing: -0.1px;
+}
+.sb-btn:hover { background: var(--surface2); color: var(--ink); }
+.sb-btn.active {
+  background: var(--accent-bg); border-color: rgba(108,99,255,0.2);
+  color: var(--accent-l);
+}
+[data-theme="light"] .sb-btn.active { color: var(--accent); }
+.sb-icon { width: 15px; height: 15px; opacity: 0.6; flex-shrink: 0; }
+.sb-btn.active .sb-icon { opacity: 1; }
+
+.sb-spacer { flex: 1; }
+
+.sb-goal-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 14px; margin-top: 12px;
+  display: none;
+}
+.sb-goal-card.show { display: block; }
+.sb-goal-tag {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.6px;
+  text-transform: uppercase; color: var(--ink3); margin-bottom: 6px;
+}
+.sb-goal-name {
+  font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4;
+  margin-bottom: 10px;
+}
+.sb-prog-bar {
+  height: 3px; background: var(--surface3); border-radius: 99px; overflow: hidden;
+}
+.sb-prog-fill {
+  height: 100%; background: var(--accent); border-radius: 99px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+.sb-prog-meta {
+  display: flex; justify-content: space-between; margin-top: 5px;
+  font-size: 11px; color: var(--ink3);
+}
+
+/* ─────────────────────────────────────
+   MAIN
+───────────────────────────────────── */
+.main {
+  flex: 1; overflow-y: auto;
+  padding: 40px 52px;
+  background: var(--bg);
+}
+
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.22s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ─────────────────────────────────────
+   TYPOGRAPHY
+───────────────────────────────────── */
+.kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--accent-l);
+  margin-bottom: 12px;
+}
+[data-theme="light"] .kicker { color: var(--accent); }
+.kicker-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 6px var(--accent-glow);
+}
+
+.page-h1 {
+  font-size: 44px; font-weight: 600; line-height: 1.06;
+  letter-spacing: -1.5px; color: var(--ink); margin-bottom: 12px;
+}
+.page-h1 .hi { color: var(--accent-l); }
+[data-theme="light"] .page-h1 .hi { color: var(--accent); }
+
+.page-sub {
+  font-size: 15px; color: var(--ink2); line-height: 1.7;
+  max-width: 480px; margin-bottom: 36px; font-weight: 400;
+}
+
+.sec-h {
+  font-size: 26px; font-weight: 600; letter-spacing: -0.8px; color: var(--ink);
+}
+
+/* ─────────────────────────────────────
+   FORM
+───────────────────────────────────── */
+.field { margin-bottom: 20px; }
+.f-label {
+  display: block; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.2px; color: var(--ink2); margin-bottom: 7px;
+}
+.f-input, .f-textarea {
+  width: 100%; background: var(--surface);
+  border: 1px solid var(--border2); border-radius: var(--radius);
+  font-family: var(--font); font-size: 14px; color: var(--ink);
+  padding: 11px 14px; outline: none;
+  transition: border-color var(--tx), box-shadow var(--tx);
+}
+.f-input::placeholder, .f-textarea::placeholder { color: var(--ink3); }
+.f-input:focus, .f-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+.f-textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
+.f-hint { font-size: 12px; color: var(--ink3); margin-top: 5px; }
+
+.i-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.d-chip {
+  padding: 6px 14px; border-radius: 99px;
+  border: 1px solid var(--border2);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  background: var(--surface); color: var(--ink2);
+  transition: all var(--tx); font-family: var(--font);
+}
+.d-chip:hover { border-color: var(--border3); color: var(--ink); }
+.d-chip.sel {
+  background: var(--accent-bg2); border-color: var(--accent);
+  color: var(--accent-l);
+  box-shadow: 0 0 0 1px var(--accent-bg);
+}
+[data-theme="light"] .d-chip.sel { color: var(--accent); }
+
+.mode-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.mc {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 16px 14px;
+  cursor: pointer; transition: all var(--tx);
+}
+.mc:hover { background: var(--surface2); border-color: var(--border3); }
+.mc.sel {
+  background: var(--accent-bg); border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-bg);
+}
+.mc-tag {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.4px;
+  text-transform: uppercase; color: var(--ink3); margin-bottom: 6px;
+}
+.mc.sel .mc-tag { color: var(--accent-l); }
+[data-theme="light"] .mc.sel .mc-tag { color: var(--accent); }
+.mc-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.2px; }
+.mc-desc { font-size: 12px; color: var(--ink3); line-height: 1.5; }
+.mc.dim { opacity: 0.35; cursor: not-allowed; }
+.mc.mc-paid {
+  cursor: pointer; position: relative; overflow: hidden;
+  border-color: rgba(108,99,255,0.15);
+}
+.mc.mc-paid:hover { border-color: var(--accent); background: var(--surface2); }
+.mc.mc-paid.unlocked { border-color: var(--green); }
+.mc.mc-paid.unlocked:hover { background: var(--green-bg); }
+.mc-paid-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--accent-bg2); border: 1px solid rgba(108,99,255,0.3);
+  color: var(--accent-l); font-size: 10px; font-weight: 700;
+  border-radius: 99px; padding: 2px 8px; letter-spacing: 0.2px;
+}
+.mc.unlocked .mc-paid-badge {
+  background: var(--green-bg); border-color: var(--green-bd);
+  color: var(--green);
+}
+.mc-lock {
+  margin-top: 10px; font-size: 11px; font-weight: 600;
+  color: var(--accent-l); letter-spacing: -0.1px;
+}
+[data-theme="light"] .mc-lock { color: var(--accent); }
+.mc.unlocked .mc-lock { color: var(--green); }
+
+.btn-create {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--radius);
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  padding: 13px 28px; cursor: pointer; transition: all var(--tx);
+  letter-spacing: -0.1px;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.btn-create:hover {
+  background: var(--accent-l); transform: translateY(-1px);
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+.btn-create:active { transform: translateY(0); }
+.btn-create svg { width: 16px; height: 16px; }
+
+/* ─────────────────────────────────────
+   BANNER
+───────────────────────────────────── */
+.banner {
+  display: none; align-items: center; justify-content: space-between;
+  background: var(--orange-bg); border: 1px solid rgba(251,146,60,0.25);
+  border-radius: var(--radius); padding: 11px 16px;
+  margin-bottom: 20px; font-size: 13px; color: var(--orange); gap: 12px;
+}
+.banner.show { display: flex; }
+.banner-act {
+  background: var(--orange); color: #fff; border: none;
+  border-radius: 7px; padding: 5px 14px; font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); transition: all var(--tx); flex-shrink: 0;
+}
+.banner-act:hover { opacity: 0.85; }
+
+/* ─────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────── */
+.dash-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.dash-goal-name {
+  font-size: 28px; font-weight: 600; letter-spacing: -0.8px; color: var(--ink);
+  margin-bottom: 3px;
+}
+.dash-sub { font-size: 13px; color: var(--ink3); font-weight: 400; }
+.mode-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--accent-bg); border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 99px; padding: 5px 12px;
+  font-size: 12px; font-weight: 600; color: var(--accent-l); letter-spacing: -0.1px;
+}
+[data-theme="light"] .mode-badge { color: var(--accent); }
+.mode-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* TODAY CARD */
+.today-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--tx);
+}
+.today-card:hover { border-color: var(--border3); }
+.today-accent-bar {
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-l));
+}
+.today-inner { padding: 22px; }
+.today-kicker {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--accent-l); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 5px;
+}
+[data-theme="light"] .today-kicker { color: var(--accent); }
+.today-kicker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+.today-bg-num {
+  font-size: 96px; font-weight: 700; line-height: 1;
+  color: rgba(108,99,255,0.05); position: absolute; right: 16px; top: 8px;
+  pointer-events: none; letter-spacing: -4px;
+}
+[data-theme="light"] .today-bg-num { color: rgba(91,82,240,0.06); }
+.today-wrap { position: relative; overflow: hidden; }
+.today-text {
+  font-size: 20px; font-weight: 600; line-height: 1.3;
+  color: var(--ink); margin-bottom: 6px; letter-spacing: -0.4px;
+}
+.today-hint { font-size: 13px; color: var(--ink3); }
+.today-phase {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--accent-bg); border: 1px solid rgba(108,99,255,0.18);
+  color: var(--accent-l); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.6px; text-transform: uppercase;
+  border-radius: 99px; padding: 3px 9px; margin-bottom: 10px;
+}
+[data-theme="light"] .today-phase { color: var(--accent); }
+.today-foot {
+  padding: 14px 22px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px;
+}
+.btn-done {
+  flex: 1; padding: 10px 0;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all var(--tx); letter-spacing: -0.1px;
+}
+.btn-done:hover { background: var(--accent-l); box-shadow: 0 0 16px var(--accent-glow); }
+.btn-done:active { transform: scale(0.97); }
+.btn-done.done {
+  background: var(--green-bg); color: var(--green);
+  border: 1px solid var(--green-bd); cursor: default; box-shadow: none;
+}
+.btn-skip {
+  padding: 10px 16px; background: none; color: var(--ink3);
+  border: 1px solid var(--border2); border-radius: 8px;
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all var(--tx);
+}
+.btn-skip:hover { border-color: var(--border3); color: var(--ink2); }
+
+/* STATS CARD */
+.stats-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); padding: 22px;
+  display: flex; flex-direction: column; gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-row { display: flex; gap: 8px; }
+.stat-b {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 12px; text-align: center;
+  transition: all var(--tx);
+}
+.stat-b:hover { border-color: var(--border2); }
+.stat-n {
+  font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1;
+  letter-spacing: -0.8px; font-variant-numeric: tabular-nums;
+}
+.stat-l { font-size: 11px; color: var(--ink3); margin-top: 3px; font-weight: 500; }
+.prog-hd { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.prog-lbl { font-size: 12px; color: var(--ink2); font-weight: 500; }
+.prog-val { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px; }
+.prog-track { height: 5px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+.prog-bar {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-l));
+  transition: width 0.7s cubic-bezier(0.34,1.56,0.64,1);
+}
+.autosave-row {
+  background: var(--green-bg); border: 1px solid var(--green-bd);
+  border-radius: 8px; padding: 10px 13px;
+}
+.autosave-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--green); margin-bottom: 2px;
+}
+.autosave-txt { font-size: 12px; color: var(--ink2); }
+
+/* LISTS */
+.lists-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lcard {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); overflow: hidden;
+  transition: border-color var(--tx);
+}
+.lcard:hover { border-color: var(--border3); }
+.lcard-h {
+  padding: 12px 18px; border-bottom: 1px solid var(--border);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  text-transform: uppercase; color: var(--ink3);
+}
+.l-list { list-style: none; max-height: 240px; overflow-y: auto; }
+.l-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--ink2);
+  transition: background var(--tx);
+}
+.l-item:last-child { border-bottom: none; }
+.l-item:hover { background: var(--surface2); }
+.l-item.l-done { color: var(--green); }
+.l-check {
+  width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 9px;
+}
+.l-done .l-check { background: var(--green-bg); color: var(--green); }
+.l-item:not(.l-done) .l-check { background: var(--surface3); color: var(--ink3); }
+.l-meta { font-size: 11px; margin-left: auto; flex-shrink: 0; color: var(--ink3); font-family: var(--mono); }
+.empty-s { padding: 20px 18px; font-size: 13px; color: var(--ink3); text-align: center; }
+
+/* ─────────────────────────────────────
+   ALL TASKS
+───────────────────────────────────── */
+.at-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); overflow: hidden;
+}
+.at-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--ink2); transition: background var(--tx);
+}
+.at-item:last-child { border-bottom: none; }
+.at-item:hover { background: var(--surface2); }
+.at-done { color: var(--green); }
+.at-cur { background: var(--accent-bg); color: var(--ink); }
+.at-skip { color: var(--red); }
+.at-check {
+  width: 17px; height: 17px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 9px;
+}
+.at-done .at-check { background: var(--green-bg); color: var(--green); }
+.at-cur .at-check { background: var(--accent-bg2); color: var(--accent-l); }
+.at-skip .at-check { background: var(--red-bg); color: var(--red); }
+.at-item:not(.at-done):not(.at-cur):not(.at-skip) .at-check { background: var(--surface3); color: var(--ink3); }
+.at-date { font-size: 11px; margin-left: auto; color: var(--ink3); flex-shrink: 0; font-family: var(--mono); }
+
+/* ─────────────────────────────────────
+   CALENDAR
+───────────────────────────────────── */
+.cal-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--border2); background: var(--surface);
+  color: var(--ink2); cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--tx); font-family: var(--font);
+}
+.cal-nav-btn:hover { background: var(--surface2); color: var(--ink); border-color: var(--border3); }
+.cal-month-lbl {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  min-width: 150px; text-align: center; letter-spacing: -0.3px;
+}
+.cal-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.leg-i { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink3); font-weight: 500; }
+.leg-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+.cal-wrap {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); overflow: hidden;
+}
+.cal-wdays { display: grid; grid-template-columns: repeat(7,1fr); border-bottom: 1px solid var(--border); }
+.cal-wday {
+  padding: 9px 0; text-align: center;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--ink3);
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); }
+.c-cell {
+  min-height: 90px; padding: 8px;
+  border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  transition: background var(--tx); position: relative;
+}
+.c-cell:nth-child(7n) { border-right: none; }
+.c-cell.other { background: rgba(0,0,0,0.12); }
+[data-theme="light"] .c-cell.other { background: rgba(0,0,0,0.015); }
+.c-cell.is-today { background: var(--accent-bg); }
+.c-cell.clickable { cursor: pointer; }
+.c-cell.clickable:hover { background: var(--surface2); }
+.c-cell.is-today.clickable:hover { background: var(--accent-bg2); }
+.c-cell.selected { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.c-num {
+  font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 4px;
+  line-height: 1; font-variant-numeric: tabular-nums;
+}
+.c-cell.other .c-num { color: var(--ink3); }
+.c-cell.is-today .c-num { color: var(--accent-l); }
+[data-theme="light"] .c-cell.is-today .c-num { color: var(--accent); }
+.today-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; border-radius: 99px;
+  background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+  padding: 0 4px;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.c-ev {
+  display: flex; align-items: center; gap: 3px;
+  padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 500;
+  margin-bottom: 2px; overflow: hidden; white-space: nowrap; max-width: 100%;
+  text-overflow: ellipsis;
+}
+.c-ev.ev-done { background: var(--green-bg); color: var(--green); }
+.c-ev.ev-today { background: var(--accent-bg2); color: var(--accent-l); }
+[data-theme="light"] .c-ev.ev-today { color: var(--accent); }
+.c-ev.ev-future { background: var(--surface3); color: var(--ink3); }
+.c-ev.ev-skip { background: var(--red-bg); color: var(--red); }
+.c-ev.ev-deadline { background: var(--red-bg); color: var(--red); font-weight: 700; }
+.ev-dot2 { width: 4px; height: 4px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.c-more { font-size: 10px; color: var(--ink3); padding: 1px 4px; font-weight: 500; }
+
+.cal-panel {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); padding: 20px;
+  margin-top: 14px; display: none;
+  animation: fadeUp 0.18s ease;
+  box-shadow: var(--shadow-sm);
+}
+.cal-panel.open { display: block; }
+.cal-panel-hd { margin-bottom: 12px; }
+.cal-panel-title { font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.2px; }
+.cal-panel-list { display: flex; flex-direction: column; gap: 7px; }
+.cp-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border-radius: var(--radius);
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 13px; color: var(--ink2); transition: all var(--tx);
+}
+.cp-row:hover { border-color: var(--border2); }
+.cp-badge {
+  padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 600;
+  flex-shrink: 0; margin-top: 1px; white-space: nowrap;
+}
+.cp-mark-btn {
+  margin-left: auto; flex-shrink: 0;
+  background: var(--accent-bg); color: var(--accent-l); border: 1px solid rgba(108,99,255,0.25);
+  border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); transition: all var(--tx); white-space: nowrap;
+}
+[data-theme="light"] .cp-mark-btn { color: var(--accent); }
+.cp-mark-btn:hover { background: var(--accent); color: #fff; }
+.cp-mark-btn:disabled { opacity: 0.4; cursor: default; }
+
+.cal-empty { padding: 52px; text-align: center; }
+.cal-empty-t { font-size: 14px; font-weight: 600; color: var(--ink2); margin-bottom: 5px; }
+.cal-empty-s { font-size: 12px; color: var(--ink3); }
+
+/* ─────────────────────────────────────
+   FINISH
+───────────────────────────────────── */
+.finish-c { text-align: center; padding: 44px 0 32px; }
+.finish-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--green-bg); border: 1px solid var(--green-bd);
+  border-radius: 99px; padding: 6px 14px;
+  font-size: 12px; font-weight: 600; color: var(--green);
+  margin-bottom: 18px; letter-spacing: 0.1px;
+}
+.finish-h {
+  font-size: 48px; font-weight: 700; letter-spacing: -2px;
+  color: var(--ink); margin-bottom: 8px; line-height: 1;
+}
+.finish-s { font-size: 15px; color: var(--ink2); }
+.finish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.out-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); overflow: hidden;
+}
+.out-hd {
+  padding: 12px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.out-hd-l { font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--ink3); }
+.out-btns { display: flex; gap: 6px; }
+.out-btn {
+  font-size: 12px; font-weight: 600; color: var(--accent-l); background: var(--accent-bg);
+  border: 1px solid rgba(108,99,255,0.2); border-radius: 7px;
+  padding: 4px 12px; cursor: pointer; font-family: var(--font); transition: all var(--tx);
+}
+[data-theme="light"] .out-btn { color: var(--accent); }
+.out-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.out-ta {
+  width: 100%; min-height: 220px; padding: 16px 18px;
+  font-family: var(--mono); font-size: 12px; line-height: 1.7;
+  color: var(--ink2); background: var(--surface); border: none; resize: vertical; outline: none;
+}
+.finish-aside {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-xl); padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.fs-row { display: flex; gap: 10px; }
+.fs-b { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+.fs-n { font-size: 32px; font-weight: 700; letter-spacing: -1px; color: var(--accent-l); line-height: 1; }
+[data-theme="light"] .fs-n { color: var(--accent); }
+.fs-l { font-size: 11px; color: var(--ink3); margin-top: 3px; font-weight: 500; }
+.btn-new {
+  width: 100%; padding: 12px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--radius);
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all var(--tx); letter-spacing: -0.1px;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+.btn-new:hover { background: var(--accent-l); }
+
+/* ─────────────────────────────────────
+   TOAST
+───────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--ink); font-size: 13px; font-weight: 500;
+  padding: 10px 20px; border-radius: 99px; z-index: 9999;
+  transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; white-space: nowrap; box-shadow: var(--shadow);
+  letter-spacing: -0.1px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.warn { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+.toast.ok { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">T</div>
+    Taskbit
+  </div>
+
+  <div class="topbar-center" id="navPill">
+    <div class="tab-bar">
+      <button class="tab active" id="tp-today"    onclick="switchNav('today')">Today</button>
+      <button class="tab"        id="tp-tasks"    onclick="switchNav('tasks')">All tasks</button>
+      <button class="tab"        id="tp-calendar" onclick="switchNav('calendar')">Calendar</button>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v1M7.5 13v1M1 7.5H2M13 7.5h1M2.9 2.9l.7.7M11.4 11.4l.7.7M2.9 12.1l.7-.7M11.4 3.6l.7-.7M7.5 10.5a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <button class="chip-btn" id="btnReset" onclick="confirmReset()">Start over</button>
+  </div>
+</header>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sb-lbl">Workspace</div>
+    <button class="sb-btn active" id="sb-today"    onclick="switchNav('today')">
+      <svg class="sb-icon" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="2" width="11" height="11" rx="2.5"/><path d="M5 7.5h5M5 10h3"/></svg>
+      Today
+    </button>
+    <button class="sb-btn" id="sb-tasks"    onclick="switchNav('tasks')">
+      <svg class="sb-icon" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.5 4h8M3.5 7.5h6M3.5 11h4"/><circle cx="1.5" cy="4" r=".75" fill="currentColor" stroke="none"/><circle cx="1.5" cy="7.5" r=".75" fill="currentColor" stroke="none"/><circle cx="1.5" cy="11" r=".75" fill="currentColor" stroke="none"/></svg>
+      All tasks
+    </button>
+    <button class="sb-btn" id="sb-calendar" onclick="switchNav('calendar')">
+      <svg class="sb-icon" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="3" width="11" height="10" rx="2"/><path d="M5 1v3M10 1v3M2 6.5h11"/></svg>
+      Calendar
+    </button>
+
+    <div class="sb-spacer"></div>
+
+    <div class="sb-goal-card" id="sbGoalCard">
+      <div class="sb-goal-tag">Active goal</div>
+      <div class="sb-goal-name" id="sbGoalName">—</div>
+      <div class="sb-prog-bar"><div class="sb-prog-fill" id="sbFill" style="width:0%"></div></div>
+      <div class="sb-prog-meta"><span id="sbDay">Day 0</span><span id="sbPct">0%</span></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── INPUT ── -->
+    <div class="screen active" id="screenInput">
+      <div class="kicker"><div class="kicker-dot"></div>Describe your work</div>
+      <h1 class="page-h1">Turn your goal into<br>a <span class="hi">daily plan.</span></h1>
+      <p class="page-sub">The more detail you give us, the smarter your plan will be. No planning needed — just describe what needs to get done.</p>
+
+      <div class="i-grid" style="margin-bottom:20px">
+        <div class="field">
+          <label class="f-label">Goal title</label>
+          <input class="f-input" id="goalInput" type="text" placeholder="e.g. Internship report" maxlength="80" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="f-label">Start date</label>
+          <input class="f-input" id="startDate" type="date">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="f-label">Describe what needs to be done</label>
+        <textarea class="f-textarea" id="descInput" placeholder="e.g.&#10;- introduction&#10;- company overview&#10;- tasks performed&#10;- challenges I faced&#10;- reflection&#10;~3000 words"></textarea>
+        <div class="f-hint">The more detail you give, the better your daily plan will be.</div>
+      </div>
+
+      <div class="field">
+        <label class="f-label">Duration</label>
+        <div class="chip-row" id="chipRow" style="margin-bottom:10px">
+          <div class="d-chip" onclick="pickDays(3,this)">3 days</div>
+          <div class="d-chip" onclick="pickDays(5,this)">5 days</div>
+          <div class="d-chip" onclick="pickDays(7,this)">1 week</div>
+          <div class="d-chip" onclick="pickDays(14,this)">2 weeks</div>
+          <div class="d-chip" onclick="pickDays(21,this)">3 weeks</div>
+          <div class="d-chip" onclick="pickDays(30,this)">1 month</div>
+        </div>
+        <input class="f-input" id="daysInput" type="number" placeholder="Or type a custom number" min="1" max="365" style="max-width:260px">
+      </div>
+
+      <div class="field" style="margin-bottom:32px">
+        <label class="f-label">Commitment mode</label>
+        <div class="mode-grid">
+          <div class="mc sel" id="mc-chill" onclick="pickMode('chill',this)">
+            <div class="mc-tag">No pressure</div>
+            <div class="mc-name">Chill</div>
+            <div class="mc-desc">Gentle daily guidance.</div>
+          </div>
+          <div class="mc" id="mc-focus" onclick="pickMode('focus',this)">
+            <div class="mc-tag">Streak-based</div>
+            <div class="mc-name">Focus</div>
+            <div class="mc-desc">Lose streak if you skip.</div>
+          </div>
+          <div class="mc mc-paid" id="mc-serious" onclick="handlePaidMode('serious')">
+            <div class="mc-paid-badge" id="badge-serious">€4.99/mo</div>
+            <div class="mc-tag">Money on the line</div>
+            <div class="mc-name">Serious</div>
+            <div class="mc-desc">Commit cash. Earn it back task by task.</div>
+            <div class="mc-lock" id="lock-serious">🔒 Unlock with Stripe</div>
+          </div>
+          <div class="mc mc-paid" id="mc-hardcore" onclick="handlePaidMode('hardcore')">
+            <div class="mc-paid-badge" id="badge-hardcore">€7.99/mo</div>
+            <div class="mc-tag">Social accountability</div>
+            <div class="mc-name">Hardcore</div>
+            <div class="mc-desc">Peer pressure that actually works.</div>
+            <div class="mc-lock" id="lock-hardcore">🔒 Unlock with Stripe</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-create" onclick="createPlan()">
+        Build my daily plan
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </button>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="screen" id="screenDash">
+      <div class="banner" id="behindBanner">
+        <span>⚠️ You're behind schedule. Rebalance remaining tasks?</span>
+        <button class="banner-act" onclick="rebalancePlan()">Rebalance</button>
+      </div>
+
+      <div class="dash-top">
+        <div>
+          <div class="kicker"><div class="kicker-dot"></div>Today's focus</div>
+          <div class="dash-goal-name" id="dashGoal">—</div>
+          <div class="dash-sub" id="dashSub">Day 1 of 7</div>
+        </div>
+        <div class="mode-badge">
+          <div class="mode-badge-dot"></div>
+          <span id="dashPill">Chill mode</span>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="today-card">
+          <div class="today-accent-bar"></div>
+          <div class="today-wrap today-inner">
+            <div class="today-bg-num" id="todayBgNum">1</div>
+            <div class="today-phase" id="todayPhase">Phase</div>
+            <div class="today-kicker"><div class="today-kicker-dot"></div>Today's task</div>
+            <div class="today-text" id="todayText">Loading…</div>
+            <div class="today-hint">Just this. Nothing more.</div>
+          </div>
+          <div class="today-foot">
+            <button class="btn-done" id="btnDone" onclick="markDone()">Mark as done ✓</button>
+            <button class="btn-skip" onclick="skipTask()">Skip</button>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="stat-row">
+            <div class="stat-b"><div class="stat-n" id="statDone">0</div><div class="stat-l">Done</div></div>
+            <div class="stat-b"><div class="stat-n" id="statLeft">0</div><div class="stat-l">Left</div></div>
+            <div class="stat-b"><div class="stat-n" id="statStreak">0</div><div class="stat-l">Streak 🔥</div></div>
+          </div>
+          <div>
+            <div class="prog-hd"><span class="prog-lbl">Progress</span><span class="prog-val" id="progPct">0%</span></div>
+            <div class="prog-track"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+          </div>
+          <div class="autosave-row">
+            <div class="autosave-tag">Auto-saved</div>
+            <div class="autosave-txt" id="autosaveTxt">Complete your first task.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lists-2col">
+        <div class="lcard">
+          <div class="lcard-h">Completed</div>
+          <ul class="l-list" id="listDone"></ul>
+        </div>
+        <div class="lcard">
+          <div class="lcard-h">Coming up</div>
+          <ul class="l-list" id="listUpcoming"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ALL TASKS ── -->
+    <div class="screen" id="screenTasks">
+      <div style="margin-bottom:24px">
+        <div class="kicker"><div class="kicker-dot"></div>Full plan</div>
+        <div class="sec-h">Every task</div>
+      </div>
+      <div class="at-card">
+        <ul class="l-list" id="atList" style="max-height:none"></ul>
+      </div>
+    </div>
+
+    <!-- ── CALENDAR ── -->
+    <div class="screen" id="screenCalendar">
+      <div class="cal-head">
+        <div>
+          <div class="kicker"><div class="kicker-dot"></div>Schedule</div>
+          <div class="sec-h">Calendar</div>
+          <div class="cal-legend">
+            <div class="leg-i" style="color:var(--green)"><div class="leg-dot" style="background:var(--green)"></div>Done</div>
+            <div class="leg-i" style="color:var(--accent-l)"><div class="leg-dot" style="background:var(--accent)"></div>Today</div>
+            <div class="leg-i" style="color:var(--ink3)"><div class="leg-dot" style="background:var(--ink3)"></div>Upcoming</div>
+            <div class="leg-i" style="color:var(--red)"><div class="leg-dot" style="background:var(--red)"></div>Skipped</div>
+          </div>
+        </div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="calPrev()">&#8249;</button>
+          <div class="cal-month-lbl" id="calMonthLbl">April 2026</div>
+          <button class="cal-nav-btn" onclick="calNext()">&#8250;</button>
+        </div>
+      </div>
+
+      <div id="calNoGoal" style="display:none">
+        <div class="cal-wrap"><div class="cal-empty"><div class="cal-empty-t">No active goal</div><div class="cal-empty-s">Create a plan first — tasks appear here.</div></div></div>
+      </div>
+
+      <div id="calHasGoal">
+        <div class="cal-wrap">
+          <div class="cal-wdays">
+            <div class="cal-wday">Mon</div><div class="cal-wday">Tue</div><div class="cal-wday">Wed</div>
+            <div class="cal-wday">Thu</div><div class="cal-wday">Fri</div><div class="cal-wday">Sat</div><div class="cal-wday">Sun</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="cal-panel" id="calPanel">
+          <div class="cal-panel-hd">
+            <div class="cal-panel-title" id="calPanelTitle">—</div>
+          </div>
+          <div class="cal-panel-list" id="calPanelList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FINISH ── -->
+    <div class="screen" id="screenFinish">
+      <div class="finish-c">
+        <div class="finish-badge">🏆 Goal complete</div>
+        <div class="finish-h" id="finishH">You did it.</div>
+        <p class="finish-s" id="finishS">All tasks completed.</p>
+      </div>
+      <div class="finish-grid">
+        <div class="out-card">
+          <div class="out-hd">
+            <span class="out-hd-l">Your work, compiled</span>
+            <div class="out-btns">
+              <button class="out-btn" onclick="copyOut()">Copy</button>
+              <button class="out-btn" onclick="downloadOut()">Download .txt</button>
+            </div>
+          </div>
+          <textarea class="out-ta" id="outTa" spellcheck="false"></textarea>
+        </div>
+        <div class="finish-aside">
+          <div class="fs-row">
+            <div class="fs-b"><div class="fs-n" id="fsN1">0</div><div class="fs-l">Tasks done</div></div>
+            <div class="fs-b"><div class="fs-n" id="fsN2">0</div><div class="fs-l">Days total</div></div>
+          </div>
+          <div class="autosave-row">
+            <div class="autosave-tag">Achievement</div>
+            <div class="autosave-txt">You finished what you started. That's rarer than you think.</div>
+          </div>
+          <button class="btn-new" onclick="confirmReset()">Start a new goal →</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const MONTHS  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_S= ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const today   = new Date();
+const todayDS = toDS(today);
+
+function toDS(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(ds,n){ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return toDS(d); }
+function fmtS(ds){ if(!ds)return''; const d=new Date(ds+'T12:00:00'); return MONTHS_S[d.getMonth()]+' '+d.getDate(); }
+
+let toastTimer;
+function showToast(msg, type=''){
+  const t=$('toast');
+  t.textContent=msg; t.className='toast'+(type?' '+type:'');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function dlTxt(name,text){
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(text);
+  a.download=name; a.click();
+}
+
+/* ══════════════════════════════════════
+   THEME
+══════════════════════════════════════ */
+function initTheme(){
+  const saved=localStorage.getItem('tb_theme');
+  const sys=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  applyTheme(saved||sys);
+}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const icon=$('themeBtn').querySelector('svg');
+  $('themeBtn').title=t==='dark'?'Switch to light mode':'Switch to dark mode';
+  // swap sun/moon icon via title only — SVG stays same
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next=cur==='dark'?'light':'dark';
+  localStorage.setItem('tb_theme',next);
+  applyTheme(next);
+}
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const V = 3;
+let S = { v:V, goal:'', desc:'', total:0, mode:'chill', startDate:null, tasks:[], streak:0 };
+let selDays=null, selMode='chill', selCalDate=null;
+let calY=today.getFullYear(), calM=today.getMonth();
+
+function save(){ localStorage.setItem('tb_s', JSON.stringify(S)); }
+function loadSafe(){
+  try{
+    const raw=localStorage.getItem('tb_s'); if(!raw)return false;
+    const s=JSON.parse(raw);
+    if(!s||s.v!==V||!s.goal||!s.total||!Array.isArray(s.tasks)||!s.tasks.length)return false;
+    S=s; return true;
+  }catch(e){return false;}
+}
+
+/* ══════════════════════════════════════
+   SMART TASK GENERATION ENGINE
+   Reads the description to understand
+   the final deliverable, then builds a
+   logical start-to-finish progression.
+   The description is context — not a
+   template to mirror back.
+══════════════════════════════════════ */
+
+// ── Type detection (multi-signal) ──
+function detectType(goal, desc){
+  const txt = (goal+' '+desc).toLowerCase();
+  const scores = { writing:0, coding:0, learning:0, design:0, research:0, business:0, generic:0 };
+
+  // Writing signals
+  if(/write|report|essay|thesis|chapter|paper|article|blog|internship|dissertation|assignment|story|novel|script|proposal|memo|letter|draft|word count|words/.test(txt)) scores.writing += 3;
+  if(/introduction|conclusion|paragraph|section|outline|abstract|bibliography|citation|references/.test(txt)) scores.writing += 2;
+
+  // Coding signals
+  if(/code|build|app|website|program|software|develop|react|vue|angular|python|javascript|typescript|html|css|api|database|backend|frontend|deploy|github|feature|bug|test/.test(txt)) scores.coding += 3;
+  if(/function|component|module|class|repository|server|endpoint|ui|ux interface/.test(txt)) scores.coding += 2;
+
+  // Learning signals
+  if(/learn|study|understand|master|course|tutorial|exam|revision|prepare|certificate|skill|practice|chapter|read|book|lecture/.test(txt)) scores.learning += 3;
+  if(/notes|summary|quiz|flashcard|concept|theory|formula/.test(txt)) scores.learning += 2;
+
+  // Design signals
+  if(/design|figma|sketch|wireframe|prototype|mockup|brand|logo|ui|visual|graphic|illustration|typography|color palette/.test(txt)) scores.design += 3;
+
+  // Research signals
+  if(/research|survey|interview|analysis|data|findings|methodology|literature|review|study|investigate|hypothesis/.test(txt)) scores.research += 3;
+
+  // Business signals
+  if(/business|plan|pitch|deck|strategy|market|revenue|customer|startup|product|launch|sales|presentation|investor/.test(txt)) scores.business += 3;
+
+  // Return highest score
+  let best='generic', bestScore=0;
+  for(const [k,v] of Object.entries(scores)){
+    if(v>bestScore){bestScore=v;best=k;}
+  }
+  return best;
+}
+
+// ── Extract key topics from description ──
+// Used to personalise task text, not to copy it
+function extractTopics(desc){
+  const lines = desc.split(/\n|,|;/)
+    .map(l => l.replace(/^[\s\-\*\•\d\.\)]+/, '').trim())
+    .filter(l => l.length > 3 && l.length < 120);
+  return lines;
+}
+
+// ── Phase-based progression blueprints ──
+// Each blueprint is a sequence of phases.
+// Phases scale to fill available days.
+const BLUEPRINTS = {
+
+  writing: [
+    { phase:'Setup',      weight:0.08, tasks:["Gather all your materials, notes, and references — get everything in one place","Create your document structure: title page, section headings, and outline"] },
+    { phase:'Research',   weight:0.12, tasks:["Research the background and context you need","Find and organise supporting sources, data, or examples","Take structured notes — summarise the key points you'll use"] },
+    { phase:'Draft',      weight:0.45, tasks:["Write the first body section — focus on getting ideas down, not perfection","Continue drafting the next section","Write through the middle sections — keep momentum","Draft the discussion or analysis section","Write your conclusions — what are the key takeaways?","Write the introduction last — it's easiest once the body exists"] },
+    { phase:'Review',     weight:0.20, tasks:["Read through everything — note what's unclear or missing","Fill the gaps and strengthen weak sections","Check argument flow: does each section lead naturally to the next?"] },
+    { phase:'Polish',     weight:0.10, tasks:["Proofread for grammar, spelling, and clarity","Check formatting: headings, spacing, font, page numbers"] },
+    { phase:'Submit',     weight:0.05, tasks:["Add references, citations, and any appendices","Final read-through — then submit or deliver"] }
+  ],
+
+  coding: [
+    { phase:'Plan',       weight:0.08, tasks:["Define the scope: what exactly does this need to do? Write it down","Set up your dev environment, repo, and project structure"] },
+    { phase:'Foundation', weight:0.15, tasks:["Build the data model and core interfaces","Create the app skeleton — routing, layout, basic navigation","Set up your database or data layer if needed"] },
+    { phase:'Build',      weight:0.45, tasks:["Implement the first core feature end-to-end","Test the first feature — fix any bugs","Implement the second feature","Handle edge cases and error states","Implement the third feature","Connect all features together — make sure the flow works"] },
+    { phase:'Polish',     weight:0.17, tasks:["Add UI styling and visual polish","Improve UX — loading states, empty states, feedback messages","Write tests for the critical paths"] },
+    { phase:'Ship',       weight:0.15, tasks:["Fix remaining bugs found in testing","Write documentation or README","Final review — then deploy or submit"] }
+  ],
+
+  learning: [
+    { phase:'Orientate',  weight:0.08, tasks:["Gather your learning materials — books, videos, notes, courses","Map out what you need to know: write a learning outline"] },
+    { phase:'Foundations',weight:0.20, tasks:["Study the foundational concepts — don't skip the basics","Take notes in your own words — this forces understanding","Do a first self-test: what do you actually remember?"] },
+    { phase:'Depth',      weight:0.40, tasks:["Deep dive the first major topic","Apply it with exercises or a small practice project","Study the second major topic","Test yourself again — identify what's still unclear","Study the third major topic","Connect the topics — how do they relate to each other?"] },
+    { phase:'Consolidate',weight:0.20, tasks:["Work through your weakest areas again","Do a full practice test or past paper","Review everything — summarise each topic in one paragraph"] },
+    { phase:'Apply',      weight:0.12, tasks:["Apply your knowledge to a real problem or project","Teach it to someone or explain it out loud — the ultimate test"] }
+  ],
+
+  design: [
+    { phase:'Discover',   weight:0.12, tasks:["Research: look at references, competitors, and inspiration","Define the brief: what problem is this design solving? Who is it for?"] },
+    { phase:'Concept',    weight:0.20, tasks:["Sketch rough ideas — quantity over quality at this stage","Explore 3 different visual directions","Choose the strongest direction and develop it further"] },
+    { phase:'Build',      weight:0.40, tasks:["Create the first detailed mockup or wireframe","Build out the full design in your tool (Figma, etc.)","Design all required screens or assets","Create any icons, illustrations, or custom elements needed"] },
+    { phase:'Refine',     weight:0.18, tasks:["Review everything against the brief — does it solve the problem?","Get feedback and incorporate the strongest suggestions","Polish: spacing, alignment, typography, colour consistency"] },
+    { phase:'Deliver',    weight:0.10, tasks:["Prepare final files — export assets, organise layers","Deliver or present the finished design"] }
+  ],
+
+  research: [
+    { phase:'Setup',      weight:0.10, tasks:["Define your research question and objectives clearly","Plan your methodology: what will you study and how?"] },
+    { phase:'Gather',     weight:0.30, tasks:["Search and collect relevant sources and literature","Read and annotate key sources","Gather primary data if needed (surveys, interviews, observations)","Organise all collected material — tag and categorise"] },
+    { phase:'Analyse',    weight:0.30, tasks:["Analyse your data or sources systematically","Identify patterns, themes, and key findings","Cross-reference findings — what confirms or contradicts?"] },
+    { phase:'Write',      weight:0.20, tasks:["Write up your findings section","Write the discussion — interpret what your findings mean","Write introduction and conclusion"] },
+    { phase:'Finalise',   weight:0.10, tasks:["Review for rigour and completeness","Add citations, check formatting, submit"] }
+  ],
+
+  business: [
+    { phase:'Clarify',    weight:0.10, tasks:["Define the goal clearly: what does success look like?","Research the landscape — market, competition, context"] },
+    { phase:'Build',      weight:0.50, tasks:["Draft the core content or strategy","Develop the key arguments or value proposition","Add supporting data, evidence, or financial projections","Build out all required sections","Create any visuals, charts, or slides needed"] },
+    { phase:'Strengthen', weight:0.25, tasks:["Stress-test your assumptions — what could go wrong?","Get early feedback and incorporate the best points","Refine the narrative — does it tell a compelling story?"] },
+    { phase:'Deliver',    weight:0.15, tasks:["Polish the final presentation or document","Rehearse or review one last time","Deliver, pitch, or submit"] }
+  ],
+
+  generic: [
+    { phase:'Prepare',    weight:0.10, tasks:["Set up your workspace and gather everything you need","Define clearly what the finished result looks like"] },
+    { phase:'Start',      weight:0.15, tasks:["Complete the first concrete step — break the inertia","Build on it: do the second step"] },
+    { phase:'Build',      weight:0.40, tasks:["Continue the core work","Go deeper — add substance and detail","Keep going — consistency beats speed","Review quality so far and adjust"] },
+    { phase:'Refine',     weight:0.20, tasks:["Check for gaps — what's missing?","Fill the gaps and strengthen weak areas","Polish: make it clean and presentable"] },
+    { phase:'Finish',     weight:0.15, tasks:["Full review against your original goal","Final check — then deliver or submit"] }
+  ]
+};
+
+// ── Core generation function ──
+function genTasks(goal, desc, total){
+  const type = detectType(goal, desc);
+  const blueprint = BLUEPRINTS[type] || BLUEPRINTS.generic;
+  const topics = extractTopics(desc);
+
+  // Build a flat task pool by expanding each phase
+  // proportionally to fill `total` days
+  const pool = [];
+
+  // Calculate total weight
+  const totalWeight = blueprint.reduce((s,p) => s+p.weight, 0);
+
+  blueprint.forEach(phase => {
+    // How many days this phase gets (at least 1)
+    const days = Math.max(1, Math.round((phase.weight / totalWeight) * total));
+    const phaseTasks = phase.tasks;
+    for(let i=0; i<days; i++){
+      const taskText = phaseTasks[Math.min(i, phaseTasks.length-1)];
+      pool.push({ phase: phase.phase, text: taskText });
+    }
+  });
+
+  // Trim or pad pool to exactly `total`
+  while(pool.length > total) pool.pop();
+  while(pool.length < total){
+    // Pad by repeating core phase tasks
+    const mid = BLUEPRINTS[type][Math.floor(blueprint.length/2)];
+    pool.push({ phase: mid.phase, text: mid.tasks[pool.length % mid.tasks.length] });
+  }
+
+  // ── Personalise tasks with the user's own context ──
+  // We inject topic keywords into task text where it makes sense
+  // (e.g. "Write the first body section" → "Write the first body section — starting with: company overview")
+  if(topics.length > 0){
+    const coreStart = Math.floor(pool.length * 0.15);
+    const coreEnd   = Math.floor(pool.length * 0.80);
+    const coreTasks = pool.slice(coreStart, coreEnd);
+
+    // Distribute topics across the core working phase
+    topics.forEach((topic, i) => {
+      const idx = coreStart + Math.round((i / Math.max(topics.length-1, 1)) * (coreTasks.length-1));
+      if(pool[idx] && !pool[idx].personalised){
+        pool[idx].text = pool[idx].text + ' — focus: ' + topic.toLowerCase();
+        pool[idx].personalised = true;
+      }
+    });
+  }
+
+  // ── Override special days ──
+  const midDay = Math.ceil(total / 2) - 1;
+  pool[midDay] = { phase:'Review', text:'Halfway check — review everything you\'ve built so far, fill gaps, adjust the plan' };
+  pool[total-1] = { phase:'Deliver', text:'Final review — make it the best it can be, then deliver or submit' };
+
+  // ── Build final task objects ──
+  return pool.map((p, i) => ({
+    day: i+1,
+    text: p.text,
+    phase: p.phase,
+    done: false,
+    skipped: false
+  }));
+}
+
+function calcCurDay(){
+  if(!S.startDate)return 1;
+  const diff=Math.floor((today-new Date(S.startDate+'T12:00:00'))/(86400000));
+  return Math.min(Math.max(1,diff+1),S.total);
+}
+
+/* ══════════════════════════════════════
+   INPUT
+══════════════════════════════════════ */
+function pickDays(n,el){
+  selDays=n;
+  document.querySelectorAll('.d-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  $('daysInput').value='';
+}
+function pickMode(m,el){
+  selMode=m;
+  document.querySelectorAll('.mc:not(.dim)').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  showToast(m.charAt(0).toUpperCase()+m.slice(1)+' mode selected ✓','ok');
+}
+
+function createPlan(){
+  const goal=$('goalInput').value.trim();
+  const desc=$('descInput').value.trim();
+  const sd=$('startDate').value;
+  const days=parseInt($('daysInput').value)||selDays;
+  if(!goal){showToast('Enter a goal title first','warn');return;}
+  if(desc.length<10){showToast('Describe what needs to be done (a few words at least)','warn');return;}
+  if(!days||days<1){showToast('Choose how many days you have','warn');return;}
+  if(days>365){showToast('Let\'s keep it under a year','warn');return;}
+  S={v:V,goal,desc,total:days,mode:selMode,startDate:sd||todayDS,tasks:genTasks(goal,desc,days),streak:0};
+  save(); onPlanCreated();
+}
+
+function onPlanCreated(){
+  $('btnReset').classList.add('show');
+  $('sbGoalCard').classList.add('show');
+  $('navPill').classList.add('show');
+  renderDash(); showScreen('screenDash'); setNav('today');
+}
+
+/* ══════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════ */
+function renderDash(){
+  const cur=calcCurDay();
+  const t=S.tasks[cur-1];
+  const done=S.tasks.filter(x=>x.done).length;
+  const pct=Math.round((done/S.total)*100);
+
+  $('dashGoal').textContent=S.goal;
+  $('dashSub').textContent=`Day ${cur} of ${S.total}`;
+  $('dashPill').textContent=S.mode.charAt(0).toUpperCase()+S.mode.slice(1)+' mode';
+  $('todayText').textContent=t.text;
+  $('todayBgNum').textContent=cur;
+  if(t.phase) $('todayPhase').textContent=t.phase;
+  $('statDone').textContent=done;
+  $('statLeft').textContent=S.total-done;
+  $('statStreak').textContent=S.streak;
+  $('progPct').textContent=pct+'%';
+  $('progBar').style.width=pct+'%';
+  $('sbGoalName').textContent=S.goal;
+  $('sbFill').style.width=pct+'%';
+  $('sbDay').textContent=`Day ${cur}`;
+  $('sbPct').textContent=pct+'%';
+
+  const doneArr=S.tasks.filter(x=>x.done);
+  if(doneArr.length){const l=doneArr[doneArr.length-1];$('autosaveTxt').textContent=`Day ${l.day}: "${l.text.slice(0,50)}…"`;}
+
+  const btn=$('btnDone');
+  if(t.done||t.skipped){btn.classList.add('done');btn.textContent=t.done?'✓ Completed':'Skipped';}
+  else{btn.classList.remove('done');btn.textContent='Mark as done ✓';}
+
+  // behind banner
+  const exp=cur-1;
+  $('behindBanner').classList.toggle('show',done<exp-1&&cur<S.total);
+
+  renderLists(); renderAllTasks();
+}
+
+function renderLists(){
+  const cur=calcCurDay();
+  const done=S.tasks.filter(x=>x.done).slice().reverse().slice(0,6);
+  const up=S.tasks.filter(x=>!x.done&&!x.skipped&&x.day>cur).slice(0,6);
+  const ds=S.startDate;
+  const dateOf=t=>ds?fmtS(addDays(ds,t.day-1)):'Day '+t.day;
+
+  $('listDone').innerHTML=done.length?done.map(t=>`<li class="l-item l-done"><div class="l-check">✓</div><span>${t.text}</span><span class="l-meta">${dateOf(t)}</span></li>`).join(''):'<li class="empty-s">Nothing yet.</li>';
+  $('listUpcoming').innerHTML=up.length?up.map(t=>`<li class="l-item"><div class="l-check">·</div><span>${t.text}</span><span class="l-meta">${dateOf(t)}</span></li>`).join(''):'<li class="empty-s">Final stretch!</li>';
+}
+
+function renderAllTasks(){
+  const cur=calcCurDay();
+  const ds=S.startDate;
+  const dateOf=t=>ds?fmtS(addDays(ds,t.day-1)):'Day '+t.day;
+  $('atList').innerHTML=S.tasks.map(t=>{
+    let cls='at-item',ch='·';
+    if(t.done){cls+=' at-done';ch='✓';}
+    else if(t.skipped){cls+=' at-skip';ch='✕';}
+    else if(t.day===cur){cls+=' at-cur';ch='→';}
+    return`<li class="${cls}"><div class="at-check">${ch}</div><span>${t.text}</span><span class="at-date">${dateOf(t)}</span></li>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   ACTIONS
+══════════════════════════════════════ */
+function markDone(){
+  const btn=$('btnDone');
+  if(btn.classList.contains('done'))return;
+  const cur=calcCurDay();
+  S.tasks[cur-1].done=true; S.streak++;
+  save(); btn.classList.add('done'); btn.textContent='✓ Completed';
+  setTimeout(()=>{
+    if(S.tasks.every(t=>t.done||t.skipped))showFinish();
+    else{renderDash();showToast('Nice work! 🔥','ok');}
+  },700);
+}
+
+function skipTask(){
+  const cur=calcCurDay();
+  if(S.mode==='focus')S.streak=0;
+  S.tasks[cur-1].skipped=true; save();
+  if(S.tasks.every(t=>t.done||t.skipped))showFinish();
+  else{renderDash();showToast('Day skipped.');}
+}
+
+function rebalancePlan(){
+  const cur=calcCurDay();
+  const rem=S.tasks.filter(t=>!t.done&&!t.skipped&&t.day>=cur);
+  if(!rem.length)return;
+  const type=detectType(S.goal,S.desc);
+  const tpl=TPLS[type];
+  rem.forEach((t,i)=>{t.text=tpl[Math.min(cur-1+i,tpl.length-1)];});
+  save(); renderDash(); $('behindBanner').classList.remove('show');
+  showToast('Plan rebalanced!','ok');
+}
+
+/* ══════════════════════════════════════
+   FINISH
+══════════════════════════════════════ */
+function showFinish(){
+  const done=S.tasks.filter(x=>x.done).length;
+  $('fsN1').textContent=done; $('fsN2').textContent=S.total;
+  $('finishS').textContent=`${done} of ${S.total} tasks for "${S.goal}"`;
+  $('outTa').value=[
+    `Goal: ${S.goal}`,`Completed: ${done}/${S.total}`,`Mode: ${S.mode}`,'',
+    '--- Completed tasks ---','',
+    ...S.tasks.filter(x=>x.done).map(t=>`Day ${t.day}: ${t.text}`),'',
+    'Built one day at a time.'
+  ].join('\n');
+  showScreen('screenFinish'); setNav('today');
+}
+function copyOut(){ navigator.clipboard.writeText($('outTa').value).then(()=>showToast('Copied!','ok')); }
+function downloadOut(){ dlTxt('taskbit-'+S.goal.toLowerCase().replace(/\s+/g,'-')+'.txt',$('outTa').value); }
+
+/* ══════════════════════════════════════
+   CALENDAR
+══════════════════════════════════════ */
+function tdStr(day){ return S.startDate?addDays(S.startDate,day-1):null; }
+function dlStr(){ return S.startDate&&S.total?addDays(S.startDate,S.total-1):null; }
+
+function renderCalendar(){
+  $('calMonthLbl').textContent=MONTHS[calM]+' '+calY;
+  if(!S.goal){$('calNoGoal').style.display='block';$('calHasGoal').style.display='none';return;}
+  $('calNoGoal').style.display='none';$('calHasGoal').style.display='block';
+
+  const cur=calcCurDay();
+  const dl=dlStr();
+  const byDate={};
+  S.tasks.forEach(t=>{const d=tdStr(t.day);if(d){if(!byDate[d])byDate[d]=[];byDate[d].push(t);}});
+
+  const first=new Date(calY,calM,1);
+  let dow=first.getDay(); dow=dow===0?6:dow-1;
+  const dim=new Date(calY,calM+1,0).getDate();
+  const prev=new Date(calY,calM,0).getDate();
+  const total=Math.ceil((dow+dim)/7)*7;
+
+  let html='';
+  for(let i=0;i<total;i++){
+    let dn,mo=0;
+    if(i<dow){dn=prev-dow+i+1;mo=-1;}
+    else if(i>=dow+dim){dn=i-dow-dim+1;mo=1;}
+    else dn=i-dow+1;
+    const cd=new Date(calY,calM+mo,dn);
+    const cs=toDS(cd);
+    const tasks=byDate[cs]||[];
+    const isDl=cs===dl;
+    const isToday=cs===todayDS;
+    const isOther=mo!==0;
+    const isSel=cs===selCalDate;
+    const click=tasks.length>0||isDl;
+
+    let cls='c-cell';
+    if(isOther)cls+=' other';
+    if(isToday)cls+=' is-today';
+    if(click)cls+=' clickable';
+    if(isSel)cls+=' selected';
+
+    const numHtml=isToday?`<span class="today-pill">${dn}</span>`:dn;
+    let evs='';
+    tasks.slice(0,2).forEach(t=>{
+      let ec='c-ev ';
+      if(t.done)ec+='ev-done';
+      else if(t.skipped)ec+='ev-skip';
+      else if(t.day===cur)ec+='ev-today';
+      else ec+='ev-future';
+      evs+=`<div class="${ec}"><div class="ev-dot2"></div>${t.text.slice(0,20)}${t.text.length>20?'…':''}</div>`;
+    });
+    if(tasks.length>2)evs+=`<div class="c-more">+${tasks.length-2}</div>`;
+    if(isDl)evs+=`<div class="c-ev ev-deadline"><div class="ev-dot2"></div>Deadline</div>`;
+
+    html+=`<div class="${cls}" onclick="calClick('${cs}','${dn}')" data-date="${cs}"><div class="c-num">${numHtml}</div>${evs}</div>`;
+  }
+  $('calGrid').innerHTML=html;
+  if(selCalDate)renderCalPanel(selCalDate);
+}
+
+function calClick(ds,dn){
+  const byDate={};
+  S.tasks.forEach(t=>{const d=tdStr(t.day);if(d){if(!byDate[d])byDate[d]=[];byDate[d].push(t);}});
+  const tasks=byDate[ds]||[];
+  const isDl=ds===dlStr();
+  if(!tasks.length&&!isDl)return;
+  selCalDate=ds;
+  document.querySelectorAll('.c-cell').forEach(c=>c.classList.remove('selected'));
+  const el=document.querySelector(`.c-cell[data-date="${ds}"]`);
+  if(el)el.classList.add('selected');
+  renderCalPanel(ds);
+}
+
+function renderCalPanel(ds){
+  const byDate={};
+  S.tasks.forEach(t=>{const d=tdStr(t.day);if(d){if(!byDate[d])byDate[d]=[];byDate[d].push(t);}});
+  const tasks=byDate[ds]||[];
+  const isDl=ds===dlStr();
+  const panel=$('calPanel');
+  if(!tasks.length&&!isDl){panel.classList.remove('open');return;}
+  const cur=calcCurDay();
+  const d=new Date(ds+'T12:00:00');
+  $('calPanelTitle').textContent=MONTHS_S[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+  let html='';
+  tasks.forEach(t=>{
+    let bs,bl;
+    if(t.done){bs='background:var(--green-bg);color:var(--green)';bl='Done';}
+    else if(t.skipped){bs='background:var(--red-bg);color:var(--red)';bl='Skipped';}
+    else if(t.day===cur){bs='background:var(--accent-bg2);color:var(--accent-l)';bl='Today';}
+    else{bs='background:var(--surface3);color:var(--ink3)';bl=`Day ${t.day}`;}
+    const canMark=!t.done&&!t.skipped;
+    const markBtn=canMark?`<button class="cp-mark-btn" onclick="calMarkDone(${t.day-1})">Mark done</button>`:'';
+    html+=`<div class="cp-row"><span class="cp-badge" style="${bs}">${bl}</span><span style="flex:1">${t.text}</span>${markBtn}</div>`;
+  });
+  if(isDl)html+=`<div class="cp-row"><span class="cp-badge" style="background:var(--red-bg);color:var(--red)">Deadline</span><span style="flex:1">${S.goal} — final day</span></div>`;
+  $('calPanelList').innerHTML=html;
+  panel.classList.add('open');
+}
+
+function calMarkDone(idx){
+  S.tasks[idx].done=true; S.streak++; save();
+  renderCalPanel(selCalDate); renderCalendar(); renderDash();
+  showToast('Marked done! ✓','ok');
+}
+function calPrev(){ calM--; if(calM<0){calM=11;calY--;} renderCalendar(); }
+function calNext(){ calM++; if(calM>11){calM=0;calY++;} renderCalendar(); }
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function setNav(v){
+  ['today','tasks','calendar'].forEach(n=>{
+    $('sb-'+n)?.classList.toggle('active',n===v);
+    $('tp-'+n)?.classList.toggle('active',n===v);
+  });
+}
+function switchNav(v){
+  setNav(v);
+  if(v==='today'){
+    if(!S.goal)showScreen('screenInput');
+    else{renderDash();showScreen('screenDash');}
+  } else if(v==='tasks'){
+    renderAllTasks();showScreen('screenTasks');
+  } else if(v==='calendar'){
+    renderCalendar();showScreen('screenCalendar');
+  }
+}
+
+/* ══════════════════════════════════════
+   RESET
+══════════════════════════════════════ */
+function confirmReset(){
+  if(confirm('Start fresh? All progress will be cleared.'))reset();
+}
+function reset(){
+  localStorage.removeItem('tb_s');
+  S={v:V,goal:'',desc:'',total:0,mode:'chill',startDate:null,tasks:[],streak:0};
+  selDays=null;selMode='chill';selCalDate=null;
+  $('goalInput').value='';$('descInput').value='';$('startDate').value='';$('daysInput').value='';
+  document.querySelectorAll('.d-chip').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.mc:not(.dim)').forEach(c=>c.classList.remove('sel'));
+  $('mc-chill').classList.add('sel');
+  $('btnReset').classList.remove('show');
+  $('sbGoalCard').classList.remove('show');
+  $('navPill').classList.remove('show');
+  showScreen('screenInput');setNav('today');
+}
+
+/* ══════════════════════════════════════
+   STRIPE PAYMENT LINKS
+══════════════════════════════════════ */
+const STRIPE_LINKS = {
+  serious:  'https://buy.stripe.com/test_00w5kx1gP8Xva6K9w39Ve00',
+  hardcore: 'https://buy.stripe.com/test_aFafZbgbJ2z7a6K8rZ9Ve01'
+};
+
+function getUnlocked(){
+  try{ return JSON.parse(localStorage.getItem('tb_unlocked')||'[]'); }catch(e){return[];}
+}
+function isUnlocked(mode){ return getUnlocked().includes(mode); }
+function unlockMode(mode){
+  const u=getUnlocked();
+  if(!u.includes(mode)){u.push(mode);localStorage.setItem('tb_unlocked',JSON.stringify(u));}
+}
+
+function handlePaidMode(mode){
+  if(isUnlocked(mode)){
+    // already paid — just select it
+    pickMode(mode, document.getElementById('mc-'+mode));
+  } else {
+    // redirect to Stripe
+    window.open(STRIPE_LINKS[mode],'_blank');
+    showToast('Complete payment in the new tab — then come back ✓');
+  }
+}
+
+function refreshPaidUI(){
+  ['serious','hardcore'].forEach(mode=>{
+    const card = document.getElementById('mc-'+mode);
+    const lock = document.getElementById('lock-'+mode);
+    const badge = document.getElementById('badge-'+mode);
+    if(!card)return;
+    if(isUnlocked(mode)){
+      card.classList.add('unlocked');
+      lock.textContent = '✓ Unlocked';
+      badge.textContent = mode==='serious'?'€4.99/mo':'€7.99/mo';
+    } else {
+      card.classList.remove('unlocked');
+      lock.textContent = '🔒 Unlock with Stripe';
+    }
+  });
+}
+
+function checkReturnFromStripe(){
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('mode');
+  if(mode==='serious'||mode==='hardcore'){
+    unlockMode(mode);
+    refreshPaidUI();
+    showToast('🎉 '+mode.charAt(0).toUpperCase()+mode.slice(1)+' mode unlocked!','ok');
+    // clean URL
+    window.history.replaceState({},'',window.location.pathname);
+    // auto-select the mode
+    const card=document.getElementById('mc-'+mode);
+    if(card) pickMode(mode,card);
+  }
+}
+
+/* ══════════════════════════════════════
+   BOOT
+══════════════════════════════════════ */
+initTheme();
+checkReturnFromStripe();
+refreshPaidUI();
+if(loadSafe()){
+  $('btnReset').classList.add('show');
+  $('sbGoalCard').classList.add('show');
+  $('navPill').classList.add('show');
+  if(S.tasks.every(t=>t.done||t.skipped))showFinish();
+  else{renderDash();showScreen('screenDash');setNav('today');}
+}
+</script>
+</body>
+</html>
